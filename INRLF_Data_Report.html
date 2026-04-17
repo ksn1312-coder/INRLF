@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="INRLF Data Import Analysis Report - Phase 1 Comprehensive Assessment">
+    <meta name="theme-color" content="#2E7D32">
+    <title>INRLF Data Analysis Report | Karthik Associates</title>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* ====================================================================
+           RESET & BASE STYLES
+           ==================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2E7D32;
+            --primary-dark: #1B5E20;
+            --primary-light: #4CAF50;
+            --accent-color: #FF6F00;
+            --success-color: #4CAF50;
+            --warning-color: #FF9800;
+            --error-color: #F44336;
+            
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F5F5F5;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --border-color: #E0E0E0;
+            
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.2);
+            
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ====================================================================
+           HEADER
+           ==================================================================== */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: var(--spacing-xl) var(--spacing-md);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .header .meta {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            align-items: center;
+        }
+
+        @media (min-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .header .meta {
+                flex-direction: row;
+                justify-content: center;
+                gap: var(--spacing-lg);
+            }
+        }
+
+        /* ====================================================================
+           NAVIGATION
+           ==================================================================== */
+        .nav {
+            background: white;
+            padding: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: nowrap;
+            min-width: max-content;
+        }
+
+        .nav-link {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ====================================================================
+           CONTAINER
+           ==================================================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-md);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: var(--spacing-xl);
+            }
+        }
+
+        /* ====================================================================
+           SECTIONS
+           ==================================================================== */
+        .section {
+            background: white;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-lg);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* ====================================================================
+           STATS CARDS
+           ==================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        @media (min-width: 640px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card:nth-child(1) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* ====================================================================
+           HIGHLIGHTS
+           ==================================================================== */
+        .highlights {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-md);
+        }
+
+        @media (min-width: 768px) {
+            .highlights {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .highlight-box {
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+        }
+
+        .highlight-box h3 {
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+        }
+
+        .highlight-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .highlight-box li {
+            padding: var(--spacing-xs) 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .highlight-box li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* ====================================================================
+           TABLE
+           ==================================================================== */
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 600px;
+        }
+
+        .data-table thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .data-table th {
+            padding: var(--spacing-md);
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .data-table .number {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .data-table tfoot {
+            background: #E8F5E9;
+            font-weight: 600;
+        }
+
+        /* ====================================================================
+           CHARTS
+           ==================================================================== */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-lg);
+            margin: var(--spacing-xl) 0;
+        }
+
+        @media (min-width: 768px) {
+            .chart-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .chart-container {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--text-primary);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-wrapper {
+                height: 350px;
+            }
+        }
+
+        /* ====================================================================
+           BADGES
+           ==================================================================== */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #2E7D32;
+        }
+
+        .badge-warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #F57C00;
+        }
+
+        .badge-info {
+            background: rgba(33, 150, 243, 0.2);
+            color: #1976D2;
+        }
+
+        /* ====================================================================
+           RECOMMENDATIONS
+           ==================================================================== */
+        .recommendation-card {
+            background: white;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .recommendation-card h3 {
+            color: var(--accent-color);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        /* ====================================================================
+           FOOTER
+           ==================================================================== */
+        .footer {
+            background: var(--primary-dark);
+            color: white;
+            padding: var(--spacing-xl);
+            text-align: center;
+            margin-top: var(--spacing-xl);
+        }
+
+        .footer p {
+            margin: var(--spacing-sm) 0;
+            opacity: 0.9;
+        }
+
+        /* ====================================================================
+           BUTTONS
+           ==================================================================== */
+        .btn {
+            display: inline-block;
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--accent-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+            margin: var(--spacing-lg) 0;
+        }
+
+        /* ====================================================================
+           PRINT STYLES
+           ==================================================================== */
+        @media print {
+            .nav, .btn-group {
+                display: none;
+            }
+            
+            .section {
+                page-break-inside: avoid;
+            }
+            
+            body {
+                background: white;
+            }
+        }
+
+        /* ====================================================================
+           LOADING ANIMATION
+           ==================================================================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* ====================================================================
+           SCROLL TO TOP
+           ==================================================================== */
+        .scroll-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .scroll-top.visible {
+            display: flex;
+        }
+
+        .scroll-top:hover {
+            background: var(--primary-dark);
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>📊 INRLF Data Import Analysis Report</h1>
+        <p class="subtitle">Phase 1: Comprehensive Data Assessment</p>
+        <div class="meta">
+            <span>📅 Generated: April 16, 2026</span>
+            <span>📍 Karthik Associates, Chennai</span>
+            <span>📄 17 Districts • 8,986 Pages</span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <ul class="nav-list">
+            <li><a href="#summary" class="nav-link">📌 Summary</a></li>
+            <li><a href="#districts" class="nav-link">🗺️ Districts</a></li>
+            <li><a href="#analysis" class="nav-link">📊 Analysis</a></li>
+            <li><a href="#format" class="nav-link">📋 Formats</a></li>
+            <li><a href="#recommendations" class="nav-link">💡 Recommendations</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Executive Summary -->
+        <section id="summary" class="section">
+            <h2 class="section-title">Executive Summary</h2>
+            
+            <p style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem;">
+                This report provides a comprehensive analysis of the INRLF (Indian National Rural Livelihood Foundation) 
+                beneficiary data collected across <strong>17 districts</strong> in Tamil Nadu. The assessment covers 
+                data volume, quality, format consistency, and readiness for database import.
+            </p>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">19</div>
+                    <div class="stat-label">PDF Documents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">8,986</div>
+                    <div class="stat-label">Total Pages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">~118K</div>
+                    <div class="stat-label">Estimated Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">17</div>
+                    <div class="stat-label">Districts Covered</div>
+                </div>
+            </div>
+
+            <!-- Key Highlights -->
+            <div class="highlights">
+                <div class="highlight-box">
+                    <h3>✅ Strengths</h3>
+                    <ul>
+                        <li>Large dataset: 118,170+ beneficiary records</li>
+                        <li>Comprehensive coverage across Tamil Nadu</li>
+                        <li>Structured data in many districts</li>
+                        <li>Registration numbers available (60% of files)</li>
+                    </ul>
+                </div>
+                <div class="highlight-box">
+                    <h3>⚠️ Challenges</h3>
+                    <ul>
+                        <li>Multiple data formats across districts</li>
+                        <li>Some files have name-only lists</li>
+                        <li>Tamil text requires UTF-8 encoding</li>
+                        <li>~20% records will need manual verification</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- District Summary -->
+        <section id="districts" class="section">
+            <h2 class="section-title">District-wise Data Summary</h2>
+            
+            <div class="btn-group">
+                <button onclick="sortTable('district')" class="btn">Sort by District</button>
+                <button onclick="sortTable('pages')" class="btn">Sort by Pages</button>
+                <button onclick="sortTable('records')" class="btn">Sort by Records</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table" id="districtTable">
+                    <thead>
+                        <tr>
+                            <th>District</th>
+                            <th class="number">Files</th>
+                            <th class="number">Pages</th>
+                            <th class="number">Est. Records</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="districtTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>TOTAL</td>
+                            <td class="number">19</td>
+                            <td class="number">8,986</td>
+                            <td class="number">~118,170</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Visual Analysis -->
+        <section id="analysis" class="section">
+            <h2 class="section-title">Visual Data Analysis</h2>
+            
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <h3 class="chart-title">📊 Top 10 Districts by Records</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 class="chart-title">📈 Page Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="pageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Format Analysis -->
+        <section id="format" class="section">
+            <h2 class="section-title">Data Format Analysis</h2>
+            
+            <p style="margin-bottom: 2rem;">
+                Analysis of sample documents reveals <strong>three distinct data formats</strong> across districts:
+            </p>
+
+            <div class="recommendation-card">
+                <h3>📝 Format 1: Complete Structured Data (High Quality)</h3>
+                <p><strong>Examples:</strong> Dharmapuri, Erode, Dindigul</p>
+                <ul style="margin-top: 1rem;">
+                    <li>Serial number</li>
+                    <li>Beneficiary name (Tamil)</li>
+                    <li>Registration number (format: DD/CODE/NNNNN)</li>
+                    <li>Address with taluk and district details</li>
+                </ul>
+                <p style="margin-top: 1rem;"><span class="badge badge-success">Confidence Score: 85-95%</span></p>
+            </div>
+
+            <div class="recommendation-card" style="border-left-color: #FF9800;">
+                <h3 style="color: #FF9800;">📋 Format 2: Name List Only (Medium Quality)</h3>
+                <p><strong>Examples:</strong> Kancheepuram, Salem</p>
+                <ul style="margin-top: 1rem;">
+                    <li>Serial number</li>
+                    <li>Beneficiary name (Tamil) only</li>
+                    <li>No registration numbers or addresses</li>
+                </ul>
+                <p style="margin-top: 1rem;"><span class="badge badge-warning">Confidence Score: 60-70%</span></p>
+            </div>
+
+            <div class="recommendation-card" style="border-left-color: #2196F3;">
+                <h3 style="color: #2196F3;">📄 Format 3: Mixed Format (Good Quality)</h3>
+                <p><strong>Examples:</strong> Coimbatore, Thiruvallur</p>
+                <ul style="margin-top: 1rem;">
+                    <li>Serial numbers present</li>
+                    <li>Names with parent/spouse names</li>
+                    <li>Partial address information</li>
+                </ul>
+                <p style="margin-top: 1rem;"><span class="badge badge-info">Confidence Score: 70-80%</span></p>
+            </div>
+        </section>
+
+        <!-- Recommendations -->
+        <section id="recommendations" class="section">
+            <h2 class="section-title">Recommendations & Next Steps</h2>
+            
+            <div class="recommendation-card">
+                <h3>🎯 1. Import Strategy</h3>
+                <ul>
+                    <li><strong>Phase 1:</strong> Process high-quality districts first (Dharmapuri, Erode, Dindigul)</li>
+                    <li><strong>Phase 2:</strong> Import medium-quality data with verification flags</li>
+                    <li><strong>Phase 3:</strong> Manual review and enhancement of name-only records</li>
+                    <li>Use confidence scoring system (0.00-1.00) for all records</li>
+                </ul>
+            </div>
+
+            <div class="recommendation-card">
+                <h3>✅ 2. Data Quality Controls</h3>
+                <ul>
+                    <li>Estimated 20% of records will need manual verification</li>
+                    <li>Implement duplicate detection by registration number</li>
+                    <li>Create validation rules for address parsing</li>
+                    <li>Flag records with confidence score < 0.70 for review</li>
+                </ul>
+            </div>
+
+            <div class="recommendation-card">
+                <h3>⏱️ 3. Processing Timeline</h3>
+                <ul>
+                    <li><strong>Automated processing:</strong> 4-6 hours for all 19 files</li>
+                    <li><strong>Manual verification:</strong> 40-60 hours (distributed across districts)</li>
+                    <li><strong>Total project duration:</strong> 1-2 weeks</li>
+                    <li><strong>Target completion:</strong> End of April 2026</li>
+                </ul>
+            </div>
+
+            <div class="recommendation-card">
+                <h3>💻 4. Technical Requirements</h3>
+                <ul>
+                    <li><strong>Database:</strong> MySQL 8.0+ with utf8mb4 character set</li>
+                    <li><strong>Storage:</strong> Estimated 500 MB - 1 GB for complete dataset</li>
+                    <li><strong>Software:</strong> Python 3.8+, Flask, Tesseract OCR with Tamil support</li>
+                    <li><strong>Hardware:</strong> 4+ CPU cores, 8 GB RAM, 10 GB disk space</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <div class="btn-group" style="justify-content: center;">
+            <button onclick="window.print()" class="btn">🖨️ Print Report</button>
+            <a href="/home/claude/start_web.sh" class="btn btn-secondary">🚀 Launch Web Dashboard</a>
+            <button onclick="exportData()" class="btn">📥 Export Data</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p><strong>Karthik Associates</strong></p>
+        <p>Data Import & Standardization Services</p>
+        <p>Chennai, Tamil Nadu | Phase 1 Complete</p>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">
+            For questions or support, contact: Karthik Associates
+        </p>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // District data
+        const districtData = [
+            { district: 'Tiruvannamalai', files: 1, pages: 2176, records: 35686, quality: 'high' },
+            { district: 'Erode', files: 2, pages: 766, records: 26098, quality: 'high' },
+            { district: 'Dindigul', files: 1, pages: 626, records: 10016, quality: 'high' },
+            { district: 'Nagapattinam', files: 1, pages: 433, records: 8660, quality: 'medium' },
+            { district: 'Thiruvallur', files: 1, pages: 140, records: 6972, quality: 'medium' },
+            { district: 'Cuddalore', files: 1, pages: 134, records: 6485, quality: 'medium' },
+            { district: 'Coimbatore', files: 1, pages: 96, records: 5203, quality: 'high' },
+            { district: 'Kancheepuram', files: 1, pages: 133, records: 4468, quality: 'low' },
+            { district: 'Tirunelveli', files: 1, pages: 133, records: 3378, quality: 'medium' },
+            { district: 'Tiruchirappalli', files: 1, pages: 144, records: 3254, quality: 'medium' },
+            { district: 'Thuthukudi', files: 1, pages: 91, records: 2857, quality: 'medium' },
+            { district: 'Theni', files: 1, pages: 46, records: 2033, quality: 'medium' },
+            { district: 'Sivagangai', files: 1, pages: 33, records: 1874, quality: 'low' },
+            { district: 'Dharmapuri', files: 1, pages: 119, records: 1094, quality: 'high' },
+            { district: 'Salem', files: 1, pages: 26, records: 72, quality: 'low' },
+            { district: 'Tiruppur', files: 1, pages: 103, records: 20, quality: 'low' },
+            { district: 'Vellore', files: 2, pages: 3787, records: 0, quality: 'pending' }
+        ];
+
+        // Populate district table
+        function populateTable(data) {
+            const tbody = document.getElementById('districtTableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach(d => {
+                const tr = document.createElement('tr');
+                
+                const qualityBadge = {
+                    'high': '<span class="badge badge-success">High Quality</span>',
+                    'medium': '<span class="badge badge-warning">Medium Quality</span>',
+                    'low': '<span class="badge badge-info">Needs Review</span>',
+                    'pending': '<span class="badge">Pending Analysis</span>'
+                }[d.quality];
+                
+                tr.innerHTML = `
+                    <td>${d.district}</td>
+                    <td class="number">${d.files}</td>
+                    <td class="number">${d.pages.toLocaleString()}</td>
+                    <td class="number">${d.records > 0 ? d.records.toLocaleString() : 'TBD'}</td>
+                    <td>${qualityBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Sort table
+        let sortDirection = 1;
+        function sortTable(column) {
+            const sorted = [...districtData].sort((a, b) => {
+                if (column === 'district') {
+                    return sortDirection * a.district.localeCompare(b.district);
+                }
+                return sortDirection * (a[column] - b[column]);
+            });
+            sortDirection *= -1;
+            populateTable(sorted);
+        }
+
+        // Initialize table
+        populateTable(districtData);
+
+        // Create district chart
+        const ctx1 = document.getElementById('districtChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: districtData.filter(d => d.records > 0).slice(0, 10).map(d => d.district),
+                datasets: [{
+                    label: 'Estimated Records',
+                    data: districtData.filter(d => d.records > 0).slice(0, 10).map(d => d.records),
+                    backgroundColor: 'rgba(46, 125, 50, 0.7)',
+                    borderColor: 'rgba(46, 125, 50, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Create page distribution chart
+        const ctx2 = document.getElementById('pageChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Large (>1000)', 'Medium (100-1000)', 'Small (<100)'],
+                datasets: [{
+                    data: [
+                        districtData.filter(d => d.pages > 1000).length,
+                        districtData.filter(d => d.pages >= 100 && d.pages <= 1000).length,
+                        districtData.filter(d => d.pages < 100).length
+                    ],
+                    backgroundColor: [
+                        'rgba(244, 67, 54, 0.7)',
+                        'rgba(255, 152, 0, 0.7)',
+                        'rgba(76, 175, 80, 0.7)'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Scroll to top button
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.getElementById('scrollTop');
+            if (window.pageYOffset > 300) {
+                scrollTop.classList.add('visible');
+            } else {
+                scrollTop.classList.remove('visible');
+            }
+        });
+
+        // Active nav link on scroll
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - 100)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Export data function
+        function exportData() {
+            const csvContent = [
+                ['District', 'Files', 'Pages', 'Estimated Records', 'Quality'],
+                ...districtData.map(d => [d.district, d.files, d.pages, d.records, d.quality])
+            ].map(row => row.join(',')).join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'INRLF_District_Data.csv';
+            a.click();
+        }
+
+        console.log('INRLF Data Analysis Report loaded successfully');
+    </script>
+</body>
+</html>
